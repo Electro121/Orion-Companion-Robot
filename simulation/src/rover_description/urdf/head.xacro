@@ -1,0 +1,34 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:component parent="electronics_deck" name="head_mount" xyz=".047 0 .004" d="${[.054,.054,.004]}" m=".008" color="rubber"/>
+  <xacro:component parent="head_mount" name="pan_servo" xyz="0 0 .015" d="${[.023,.013,.026]}" m="${mass.servo}" color="blue"/>
+  <xacro:joint parent="pan_servo" child="head_pan" xyz="0 0 .013" type="revolute" limits="${c.pan}"/>
+  <xacro:property name="w" value="${c.camera[1]/2+.005}"/>
+  <link name="head_pan_link">
+    <xacro:inertia m="${mass.yoke}" d="${[.026,2*w,.064]}" xyz="0 0 .018"/>
+    <xacro:block d=".026 ${2*w+.004} .006" xyz="0 0 .003" color="graphite"/>
+    <xacro:block d=".016 .004 .064" xyz="0 ${w} .038" color="graphite"/>
+    <xacro:block d=".016 .004 .064" xyz="0 ${-w} .038" color="graphite"/>
+  </link>
+  <xacro:component parent="head_pan" name="tilt_servo" xyz="0 ${-w-.015} .061" d="${[.023,.026,.013]}" m="${mass.servo}" color="blue"/>
+  <xacro:joint parent="head_pan" child="head_tilt" xyz="0 0 .061" type="revolute" axis="0 -1 0" limits="${c.tilt}"/>
+  <link name="head_tilt_link">
+    <xacro:inertia m="${mass.cradle}" d="${[.03,2*w,.02]}" xyz="0 0 -.014"/>
+    <xacro:block d=".03 ${2*w-.004} .004" xyz="0 0 ${-c.camera[2]/2-.002}" color="graphite"/>
+    <xacro:block d=".012 .003 ${c.camera[2]}" xyz="0 ${w-.0035} 0" color="rubber"/>
+    <xacro:block d=".012 .003 ${c.camera[2]}" xyz="0 ${-w+.0035} 0" color="rubber"/>
+  </link>
+  <xacro:component parent="head_tilt" name="camera" xyz="0 0 0" d="${c.camera}" m="${mass.camera}" color="rubber"/>
+  <xacro:macro name="lens" params="kind y">
+    <xacro:joint parent="camera" child="camera_${kind}_frame" xyz="${c.camera[0]/2+.001} ${y} 0"/>
+    <link name="camera_${kind}_frame_link">
+      <visual><origin rpy="0 ${pi/2} 0"/><geometry><cylinder radius=".007" length=".002"/></geometry><material name="glass"/></visual>
+    </link>
+    <joint name="${kind}_optical_joint" type="fixed">
+      <parent link="camera_${kind}_frame_link"/><child link="camera_${kind}_optical_frame"/>
+      <origin rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+    <link name="camera_${kind}_optical_frame"/>
+  </xacro:macro>
+  <xacro:lens kind="color" y="${c.optics_y[0]}"/>
+  <xacro:lens kind="depth" y="${c.optics_y[1]}"/>
+</robot>

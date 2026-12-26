@@ -1,0 +1,42 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <material name="ivory"><color rgba="0.88 0.86 0.77 1"/></material>
+  <material name="rubber"><color rgba="0.105 0.115 0.14 1"/></material>
+  <material name="graphite"><color rgba="0.22 0.25 0.29 1"/></material>
+  <material name="blue"><color rgba="0.09 0.32 0.70 1"/></material>
+  <material name="pcb"><color rgba="0.05 0.44 0.29 1"/></material>
+  <material name="glass"><color rgba="0.08 0.58 0.74 1"/></material>
+  <xacro:macro name="joint" params="parent child xyz type:=fixed axis:='0 0 1' rpy:='0 0 0' limits:=${None}">
+    <joint name="${child}_joint" type="${type}">
+      <parent link="${parent}_link"/><child link="${child}_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <xacro:unless value="${type=='fixed'}"><axis xyz="${axis}"/></xacro:unless>
+      <xacro:if value="${type=='continuous'}"><limit effort="0.980665" velocity="8.33"/><dynamics damping="0.002"/></xacro:if>
+      <xacro:if value="${type=='revolute'}">
+        <limit lower="${radians(limits.min)}" upper="${radians(limits.max)}" effort="${limits.torque}" velocity="${limits.speed}"/>
+        <dynamics damping="0.005"/>
+      </xacro:if>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="inertia" params="m d xyz:='0 0 0'">
+    <inertial><origin xyz="${xyz}"/><mass value="${m}"/>
+      <inertia ixx="${m*(d[1]**2+d[2]**2)/12}" iyy="${m*(d[0]**2+d[2]**2)/12}" izz="${m*(d[0]**2+d[1]**2)/12}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+  <xacro:macro name="block" params="d color xyz:='0 0 0'">
+    <visual><origin xyz="${xyz}"/><geometry><box size="${d}"/></geometry><material name="${color}"/></visual>
+    <collision><origin xyz="${xyz}"/><geometry><box size="${d}"/></geometry></collision>
+  </xacro:macro>
+  <xacro:macro name="component" params="parent name xyz d m color">
+    <xacro:joint parent="${parent}" child="${name}" xyz="${xyz}"/>
+    <link name="${name}_link">
+      <xacro:inertia m="${m}" d="${d}"/>
+      <xacro:block d="${d[0]} ${d[1]} ${d[2]}" color="${color}"/>
+    </link>
+  </xacro:macro>
+  <xacro:macro name="mesh" params="file color pitch:=0 yaw:=0">
+    <visual><origin rpy="0 ${pitch} ${yaw}"/>
+      <geometry><mesh filename="package://rover_description/meshes/${file}.stl"/></geometry>
+      <material name="${color}"/>
+    </visual>
+  </xacro:macro>
+</robot>

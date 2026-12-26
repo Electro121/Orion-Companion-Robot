@@ -1,0 +1,13 @@
+# SI units. CAD mesh sizes are immutable. Edit placement and proxies together.
+published: {length: 0.245, width: 0.225, height: 0.074, wheel_diameter: 0.060, belt_width: 0.030, body_length: 0.170}
+cad: {length: 0.296219, width: 0.254, height: 0.101416, belt_length: 0.2945, belt_width: 0.037}
+gauge: 0.213
+half_spacing: 0.11715
+radius: 0.030
+body: [0.170, 0.100, 0.042]
+wheel_width: 0.041
+mass: {body: 0.210, gearbox: 0.104, wheel: 0.028, track: 0.070, deck: 0.070, battery: 0.200, pi: 0.046, imu: 0.005, servo: 0.0134, yoke: 0.024, cradle: 0.022, camera: 0.300}
+camera: [0.040, 0.165, 0.030]
+optics_y: [0.025, -0.025]
+pan: {min: -85, max: 85, speed: 4.0, torque: 0.18}
+tilt: {min: -35, max: 45, speed: 3.0, torque: 0.18}

@@ -1,0 +1,55 @@
+<robot name="companion_rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="parts.xacro"/>
+  <xacro:property name="c" value="${xacro.load_yaml('../config/mechanics.yaml')}"/>
+  <xacro:property name="mass" value="${c.mass}"/>
+  <xacro:property name="a" value="${c.half_spacing}"/>
+  <xacro:property name="drop" value="${sqrt(0.080**2-(a-0.040)**2)}"/>
+  <xacro:property name="r" value="${c.radius}"/>
+  <link name="base_footprint"/>
+  <joint name="ground_offset" type="fixed">
+    <parent link="base_footprint"/><child link="base_link"/><origin xyz="0 0 ${r+drop+.021}"/>
+  </joint>
+  <link name="base_link">
+    <xacro:mesh file="body" color="ivory"/>
+    <xacro:inertia m="${mass.body}" d="${c.body}"/>
+    <collision><origin xyz="0 0 -0.019"/><geometry><box size="${c.body[0]} ${c.body[1]} 0.004"/></geometry></collision>
+    <xacro:macro name="walls" params="s">
+      <collision><origin xyz="0 ${s*(c.body[1]-.004)/2} 0"/><geometry><box size="${c.body[0]} .004 ${c.body[2]}"/></geometry></collision>
+      <collision><origin xyz="${s*(c.body[0]-.004)/2} 0 0"/><geometry><box size=".004 ${c.body[1]-.008} ${c.body[2]}"/></geometry></collision>
+    </xacro:macro>
+    <xacro:walls s="1"/><xacro:walls s="-1"/>
+  </link>
+  <xacro:macro name="drive" params="side end sign f">
+    <xacro:property name="n" value="${side+'_'+end}"/>
+    <xacro:joint parent="base" child="${n}_gearbox" xyz="${f*.04} ${sign*.0665} -.021"/>
+    <link name="${n}_gearbox_link">
+      <xacro:mesh file="${n}" color="ivory" pitch="${f*(asin(drop/.08)-asin((.023104 if f==1 else .019032)/.08))}"/>
+      <xacro:inertia m="${mass.gearbox}" d="${[.096,.035,.034]}" xyz="${f*.039} 0 ${-drop/2}"/>
+      <collision><origin xyz="${f*.039} 0 ${-drop/2}" rpy="0 ${f*asin(drop/.08)} 0"/><geometry><box size=".106 .031 .034"/></geometry></collision>
+    </link>
+    <xacro:joint parent="${side}_track" child="${n}_wheel" xyz="${f*a} 0 0" type="continuous" axis="0 1 0"/>
+    <link name="${n}_wheel_link">
+      <xacro:mesh file="wheel" color="graphite" yaw="${pi if sign==1 else 0}"/>
+      <xacro:property name="i" value="${mass.wheel*(3*r*r+c.wheel_width**2)/12}"/>
+      <inertial><mass value="${mass.wheel}"/><inertia ixx="${i}" iyy="${mass.wheel*r*r/2}" izz="${i}" ixy="0" ixz="0" iyz="0"/></inertial>
+    </link>
+  </xacro:macro>
+  <xacro:macro name="side" params="name s">
+    <xacro:joint parent="base" child="${name}_track" xyz="0 ${s*c.gauge/2} ${-drop-.021}"/>
+    <link name="${name}_track_link">
+      <xacro:mesh file="track" color="rubber"/>
+      <xacro:inertia m="${mass.track}" d="${[2*(a+r),c.cad.belt_width,2*r]}"/>
+      <collision><geometry><box size="${2*a} ${c.cad.belt_width} ${2*r}"/></geometry></collision>
+      <collision><origin xyz="${a} 0 0" rpy="${pi/2} 0 0"/><geometry><cylinder radius="${r}" length="${c.cad.belt_width}"/></geometry></collision>
+      <collision><origin xyz="${-a} 0 0" rpy="${pi/2} 0 0"/><geometry><cylinder radius="${r}" length="${c.cad.belt_width}"/></geometry></collision>
+    </link>
+    <xacro:drive side="${name}" sign="${s}" end="front" f="1"/>
+    <xacro:drive side="${name}" sign="${s}" end="rear" f="-1"/>
+  </xacro:macro>
+  <xacro:side name="left" s="1"/><xacro:side name="right" s="-1"/>
+  <xacro:component parent="base" name="battery" xyz="0 0 -.004" d="${[.094,.063,.025]}" m="${mass.battery}" color="graphite"/>
+  <xacro:component parent="base" name="imu" xyz="0 0 .015" d="${[.022,.016,.004]}" m="${mass.imu}" color="pcb"/>
+  <xacro:component parent="base" name="electronics_deck" xyz="0 0 .023" d="${[.17,.1,.004]}" m="${mass.deck}" color="graphite"/>
+  <xacro:component parent="electronics_deck" name="raspberry_pi" xyz="-.043 0 .013" d="${[.056,.085,.022]}" m="${mass.pi}" color="pcb"/>
+  <xacro:include filename="head.xacro"/>
+</robot>

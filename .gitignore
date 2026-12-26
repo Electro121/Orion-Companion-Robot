@@ -1,0 +1,6 @@
+.cad/
+.xauth.*
+simulation/build/
+simulation/install/
+simulation/log/
+__pycache__/
